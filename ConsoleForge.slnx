@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ConsoleForge.App/ConsoleForge.App.csproj" />
+    <Project Path="src/ConsoleForge.Contracts/ConsoleForge.Contracts.csproj" />
+    <Project Path="src/ConsoleForge.Data/ConsoleForge.Data.csproj" />
+    <Project Path="src/ConsoleForge.Tui/ConsoleForge.Tui.csproj" />
+  </Folder>
+  <Folder Name="/plugins/">
+    <Project Path="plugins/ConsoleForge.Plugins.Customers/ConsoleForge.Plugins.Customers.csproj" />
+    <Project Path="plugins/ConsoleForge.Plugins.Diagnostics/ConsoleForge.Plugins.Diagnostics.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ConsoleForge.Contracts.Tests/ConsoleForge.Contracts.Tests.csproj" />
+    <Project Path="tests/ConsoleForge.Data.Tests/ConsoleForge.Data.Tests.csproj" />
+    <Project Path="tests/ConsoleForge.Tui.Tests/ConsoleForge.Tui.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+</Solution>

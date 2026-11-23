@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>ConsoleForge.Plugins.Diagnostics</RootNamespace>
+    <AssemblyName>ConsoleForge.Plugins.Diagnostics</AssemblyName>
+    <Description>Diagnostics plugin: echo, environment info, plugin catalog, worker control and a heartbeat worker.</Description>
+    <IsPlugin>true</IsPlugin>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ConsoleForge.Contracts\ConsoleForge.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

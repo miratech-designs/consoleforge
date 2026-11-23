@@ -1,0 +1,9 @@
+{
+  "id": "diagnostics",
+  "name": "ConsoleForge Diagnostics",
+  "version": "0.1.0",
+  "description": "Self-check commands and a heartbeat worker used to demonstrate plugin workers.",
+  "entryAssembly": "ConsoleForge.Plugins.Diagnostics.dll",
+  "minimumHostVersion": "0.1.0",
+  "enabled": true
+}

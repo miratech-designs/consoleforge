@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>ConsoleForge.Plugins.Customers</RootNamespace>
+    <AssemblyName>ConsoleForge.Plugins.Customers</AssemblyName>
+    <Description>Sample business plugin: customer CRUD over stored procedures, with an in-memory demo mode.</Description>
+    <IsPlugin>true</IsPlugin>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ConsoleForge.Contracts\ConsoleForge.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\ConsoleForge.Data\ConsoleForge.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

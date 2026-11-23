@@ -1,0 +1,29 @@
+<Project>
+
+  <!--
+    Plugin staging.
+
+    Any project that sets <IsPlugin>true</IsPlugin> copies its complete build
+    output (assemblies + deps.json + plugin.json) into
+
+        artifacts/plugins/<ProjectName>/
+
+    The host discovers that folder during development. In production the same
+    layout is produced by `scripts/publish.sh` (or your deployment pipeline),
+    so the runtime discovery logic is identical in both cases.
+  -->
+
+  <Target Name="StagePlugin"
+          AfterTargets="Build"
+          Condition="'$(IsPlugin)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_PluginStageFiles Include="$(TargetDir)**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginStageFiles)"
+          DestinationFolder="$(PluginStageRoot)$(MSBuildProjectName)/%(RecursiveDir)"
+          SkipUnchangedFiles="true" />
+    <Message Importance="high"
+             Text="Staged plugin $(MSBuildProjectName) -> $(PluginStageRoot)$(MSBuildProjectName)" />
+  </Target>
+
+</Project>

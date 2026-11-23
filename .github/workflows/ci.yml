@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build-test:
+    name: build and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore ConsoleForge.slnx
+
+      - name: Build (warnings are errors)
+        run: dotnet build ConsoleForge.slnx --no-restore -c Release -warnaserror
+
+      - name: Test
+        run: dotnet test --solution ConsoleForge.slnx --no-build -c Release
+
+      - name: Smoke test (in-memory, no SQL Server)
+        run: bash scripts/smoke.sh

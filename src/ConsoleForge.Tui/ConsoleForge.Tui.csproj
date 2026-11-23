@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>ConsoleForge.Tui</RootNamespace>
+    <AssemblyName>ConsoleForge.Tui</AssemblyName>
+    <Description>Small native terminal UI engine: ANSI rendering, diffed screen buffer, widgets.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ConsoleForge.Contracts\ConsoleForge.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

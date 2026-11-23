@@ -1,0 +1,5 @@
+name,email,company,status
+"Katherine Johnson",katherine@example.com,NASA,active
+"Margaret Hamilton",margaret@example.com,"MIT Instrumentation Laboratory",active
+"Dorothy Vaughan",dorothy@example.com,NASA,prospect
+"Mary Jackson",mary@example.com,"NASA, Langley Research Center",active

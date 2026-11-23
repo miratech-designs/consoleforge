@@ -1,0 +1,29 @@
+<Project>
+
+  <!--
+    Central Package Management. Versions live here only, so a single edit
+    upgrades the whole solution. Only first-party Microsoft packages are used
+    (plus MSTest, which is Microsoft's test framework):
+
+      * Microsoft.Extensions.*  - configuration, DI, logging, hosting
+      * Microsoft.Data.SqlClient - the ADO.NET driver for SQL Server
+      * MSTest                  - test framework
+
+    No ORM, no TUI framework, no CLI framework, no mapping library.
+  -->
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="MSTest" Version="4.0.1" />
+  </ItemGroup>
+
+</Project>
