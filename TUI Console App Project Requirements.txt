@@ -1,0 +1,16 @@
+DeepSeek V4.1 Flash Free
+OpenCode
+
+i want to create a TUI console application in .net 10 C#
+solution file must use the latest slnx format
+I prefer native libraries and only use third party when absolutely necessary
+the solution and project folders should follow best practices
+GIT will be used for source control
+console app will be the core project
+sub-projects will be used to implement workers/tools/common libraries
+ideal architecture will support the sub-projects being loaded as plugins and make the solution extensible
+there will be a database in MSSQL and a need to data access layer
+I don't need the overhead of EFCore, so I would prefer to avoid it
+most data access is handled by invoking stored proecdures and not by sql statements or lambda expressions
+the tui console must support command line as well as interactive modes
+provide a proof of concept solution with full docuemtnation on how to extend for real world production ready application
