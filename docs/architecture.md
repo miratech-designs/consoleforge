@@ -80,9 +80,10 @@ Interactive mode suppresses stderr logging so log lines can never corrupt the sc
 `PluginLoader`:
 
 1. resolves roots (CLI `--plugin-dir`, config paths, `<appbase>/plugins`, then walks parents
-   for `artifacts/plugins`),
-2. enumerates folders containing `plugin.json`,
-3. validates id/version/host compatibility/disabled state,
+   for `artifacts/plugins`; relative paths resolve against the working directory),
+2. enumerates folders containing `plugin.json` and reports folders that contain assemblies
+   but no manifest,
+3. validates id/version/host compatibility/contract compatibility/disabled state,
 4. creates one collectible-disabled `AssemblyLoadContext` per plugin,
 5. instantiates every public parameterless `IPluginModule`,
 6. collects registrations with `PluginRegistrationContext`,
@@ -194,9 +195,12 @@ plugin to ship disabled by default. Configuration can disable by id without edit
 
 Each plugin loads into its own `AssemblyLoadContext`:
 
-- `ConsoleForge.Contracts`, `ConsoleForge.Data`, `ConsoleForge.Tui`, `ConsoleForge.App`,
-  `System.*` and `Microsoft.*` bind to the **host** copies. Types are shared, so
-  `ICommand` and `SqlDataReader` have one identity.
+- `ConsoleForge.Contracts`, `ConsoleForge.Data`, `ConsoleForge.Tui`, `ConsoleForge.App`
+  always bind to the **host** copies. Types are shared, so `ICommand` has one identity.
+- `System.*` and `Microsoft.*` assemblies bind to the host copy when the host ships them,
+  so `ILogger`, `IConfiguration` and `SqlConnection` are not duplicated. When the host does
+  not ship the assembly, the plugin's own copy is loaded from its folder (for example
+  `Microsoft.Data.Sqlite` or `System.Drawing.Common`).
 - Anything else resolves through the plugin's `deps.json` or its own folder, so two plugins
   can use different versions of a private library.
 - Contexts are non-collectible. Unloading a plugin with live singletons is unsafe; a
@@ -211,10 +215,15 @@ Each plugin loads into its own `AssemblyLoadContext`:
 4. the nearest `artifacts/plugins` found by walking up from the application base, but only
    when `<application base>/plugins` contains no plugins
 
-Missing directories are ignored. The same code path therefore works for `dotnet run`,
-`dotnet publish`, a `dotnet tool` install and a container image. The fallback exists so a
-developer build (`bin/...`, which has no `plugins` folder) picks up the staged plugins,
-while a published layout next to the repository cannot load the same plugin twice.
+Relative paths in 1 and 2 resolve against the process working directory; absolute paths and
+`~` are used as given. Missing directories are ignored. The same code path therefore works
+for `dotnet run`, `dotnet publish`, a `dotnet tool` install and a container image. The
+fallback exists so a developer build (`bin/...`, which has no `plugins` folder) picks up the
+staged plugins, while a published layout next to the repository cannot load the same plugin
+twice.
+
+A folder directly under a plugin root that contains assemblies but no `plugin.json` is
+reported as a failed plugin instead of being skipped silently.
 
 ### Staging
 

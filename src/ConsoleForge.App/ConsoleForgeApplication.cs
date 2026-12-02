@@ -94,7 +94,7 @@ public static class ConsoleForgeApplication
         var pluginDirectories = PluginLoader.ResolveDirectories(
             pluginOptions,
             bootstrap.PluginDirectories,
-            AppContext.BaseDirectory);
+            Directory.GetCurrentDirectory());
 
         var services = new ServiceCollection();
         var appInfo = new AppInfo(

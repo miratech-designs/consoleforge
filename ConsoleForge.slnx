@@ -10,6 +10,7 @@
     <Project Path="plugins/ConsoleForge.Plugins.Diagnostics/ConsoleForge.Plugins.Diagnostics.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ConsoleForge.App.Tests/ConsoleForge.App.Tests.csproj" />
     <Project Path="tests/ConsoleForge.Contracts.Tests/ConsoleForge.Contracts.Tests.csproj" />
     <Project Path="tests/ConsoleForge.Data.Tests/ConsoleForge.Data.Tests.csproj" />
     <Project Path="tests/ConsoleForge.Tui.Tests/ConsoleForge.Tui.Tests.csproj" />

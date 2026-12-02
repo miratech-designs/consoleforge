@@ -54,7 +54,8 @@ The connection string can also be supplied with `--connection`. The `Data` secti
 Discovery order: `--plugin-dir` arguments, `Paths`, `<appbase>/plugins`, then the nearest
 `artifacts/plugins` when walking up from the executable (only when `<appbase>/plugins` has
 no plugins, so a published layout does not also load the development copies). Missing
-folders are ignored. A plugin is a folder containing `plugin.json`.
+folders are ignored. A plugin is a folder containing `plugin.json`; a folder with
+assemblies but no manifest is reported as a failed plugin.
 
 ### Workers
 

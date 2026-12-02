@@ -82,6 +82,32 @@ public sealed class PluginLoader
                 results.Add(info);
                 catalog.Add(info);
             }
+
+            // A folder with assemblies but no manifest is the most common
+            // deployment mistake (plugin.json missing from the publish output or
+            // not copied). Surface it instead of silently ignoring the folder.
+            foreach (var folder in EnumerateManifestlessFolders(directory))
+            {
+                var fullPath = Path.GetFullPath(folder);
+                if (!seenFolders.Add(fullPath))
+                {
+                    continue;
+                }
+
+                var folderName = Path.GetFileName(fullPath);
+                _logger.LogWarning(
+                    "Plugin folder {Folder} contains assemblies but no plugin.json; reported as failed.",
+                    fullPath);
+
+                var info = Failed(
+                    folderName,
+                    folderName,
+                    "0.0.0",
+                    fullPath,
+                    "Missing plugin.json manifest; a plugin folder must contain plugin.json.");
+                results.Add(info);
+                catalog.Add(info);
+            }
         }
 
         return results;
@@ -90,12 +116,14 @@ public sealed class PluginLoader
     /// <summary>
     /// Resolution order: explicit CLI folders, configured folders, the folder
     /// next to the executable, then the repository's dev staging folder.
-    /// Non-existent directories are ignored, so all layouts share one code path.
+    /// Relative candidates resolve against <paramref name="relativeTo"/> (the
+    /// process working directory). Non-existent directories are ignored, so all
+    /// layouts share one code path.
     /// </summary>
     public static IReadOnlyList<string> ResolveDirectories(
         PluginOptions options,
         IReadOnlyList<string> commandLineDirectories,
-        string contentRoot)
+        string relativeTo)
     {
         var candidates = new List<string>();
         candidates.AddRange(commandLineDirectories);
@@ -132,7 +160,7 @@ public sealed class PluginLoader
                     ? Cli.AppPaths.Expand(candidate)
                     : Path.IsPathRooted(candidate)
                         ? Path.GetFullPath(candidate)
-                        : Path.GetFullPath(Path.Combine(contentRoot, candidate));
+                        : Path.GetFullPath(Path.Combine(relativeTo, candidate));
             }
             catch (Exception)
             {
@@ -165,6 +193,33 @@ public sealed class PluginLoader
         foreach (var folder in Directory.EnumerateDirectories(root).OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
         {
             if (File.Exists(Path.Combine(folder, "plugin.json")))
+            {
+                yield return folder;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Direct children of a plugin root that look like a plugin (they contain
+    /// assemblies) but have no manifest. When the root itself is a plugin, its
+    /// own subfolders (runtimes, lib, ...) are not inspected.
+    /// </summary>
+    private static IEnumerable<string> EnumerateManifestlessFolders(string root)
+    {
+        if (!Directory.Exists(root) ||
+            File.Exists(Path.Combine(root, "plugin.json")))
+        {
+            yield break;
+        }
+
+        foreach (var folder in Directory.EnumerateDirectories(root).OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
+        {
+            if (File.Exists(Path.Combine(folder, "plugin.json")))
+            {
+                continue;
+            }
+
+            if (Directory.EnumerateFiles(folder, "*.dll", SearchOption.TopDirectoryOnly).Any())
             {
                 yield return folder;
             }
@@ -228,6 +283,36 @@ public sealed class PluginLoader
                 manifest.Version ?? "0.0.0",
                 folder,
                 $"Requires host {minimum} but this host is {hostVersion}.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(manifest.ContractVersion))
+        {
+            if (TryParseVersion(manifest.ContractVersion) is not { } contractVersion)
+            {
+                return Failed(
+                    id,
+                    name,
+                    manifest.Version ?? "0.0.0",
+                    folder,
+                    $"Invalid contractVersion '{manifest.ContractVersion}'. Use a version such as '1.0'.");
+            }
+
+            if (!IsContractCompatible(contractVersion, PluginContract.CurrentVersion))
+            {
+                return Failed(
+                    id,
+                    name,
+                    manifest.Version ?? "0.0.0",
+                    folder,
+                    $"Requires plugin contracts {contractVersion} but this host provides {PluginContract.CurrentVersion}.");
+            }
+        }
+        else
+        {
+            _logger.LogInformation(
+                "Plugin {Id} does not declare 'contractVersion'; assuming it targets contracts {Version}.",
+                id,
+                PluginContract.CurrentVersion);
         }
 
         try
@@ -366,6 +451,13 @@ public sealed class PluginLoader
 
         return Version.TryParse(text.TrimStart('v', 'V'), out var version) ? version : null;
     }
+
+    /// <summary>
+    /// A plugin is compatible when it targets the same contract major version and
+    /// no newer minor version than the host provides.
+    /// </summary>
+    private static bool IsContractCompatible(Version plugin, Version host) =>
+        plugin.Major == host.Major && plugin.Minor <= host.Minor;
 
     private static PluginInfo Failed(string id, string name, string version, string folder, string error) =>
         new(id, name, version, folder, PluginState.Failed, 0, 0, error);

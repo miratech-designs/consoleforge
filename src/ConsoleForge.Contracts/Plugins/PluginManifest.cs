@@ -40,5 +40,12 @@ public sealed class PluginManifest
     /// <summary>Minimum host version required, for example <c>0.1.0</c>.</summary>
     public string? MinimumHostVersion { get; set; }
 
+    /// <summary>
+    /// Plugin contract version the plugin was compiled against, for example
+    /// <c>1.0</c>. Optional for plugins built before contract versioning; such
+    /// plugins are assumed compatible with the host's current major version.
+    /// </summary>
+    public string? ContractVersion { get; set; }
+
     public bool Enabled { get; set; } = true;
 }

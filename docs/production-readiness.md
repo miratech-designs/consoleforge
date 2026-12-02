@@ -267,7 +267,8 @@ Run them in CI behind a label or a separate job so the fast unit job stays quick
 ### "A plugin failed"
 
 1. `consoleforge plugins` — read the detail and folder.
-2. Check the plugin's `plugin.json` (`id`, `entryAssembly`, `minimumHostVersion`).
+2. Check the plugin's `plugin.json` (`id`, `entryAssembly`, `minimumHostVersion`,
+   `contractVersion`).
 3. Check that all runtime dependencies are in the plugin folder and that the host contract
    version matches.
 4. With `--strict-plugins`, startup intentionally fails; remove `--strict-plugins` only for

@@ -125,6 +125,7 @@ always runtime folder scanning.
   "description": "Example plugin.",
   "entryAssembly": "ConsoleForge.Plugins.Acme.dll",
   "minimumHostVersion": "0.1.0",
+  "contractVersion": "1.0",
   "enabled": true
 }
 ```
@@ -133,7 +134,15 @@ always runtime folder scanning.
 - `entryAssembly` is optional if the DLL name equals the folder name; set it when it does not.
 - `minimumHostVersion` is checked against the host assembly version and produces a
   `Failed` plugin (or aborts startup with `--strict-plugins`).
+- `contractVersion` is the plugin contract version the plugin was compiled against
+  (`ConsoleForge.Contracts.Plugins.PluginContract.CurrentVersion`). The host accepts the
+  same major version and an equal or older minor version, and rejects the plugin at load
+  time otherwise, so a plugin built for a newer contract never fails later on invocation.
+  It is optional for legacy plugins; absent means "assume the host's current version".
 - `enabled: false` ships the plugin disabled without deleting it.
+
+A folder that contains assemblies but no `plugin.json` is reported as a failed plugin
+(`Missing plugin.json manifest`) instead of being silently ignored.
 
 ### 2.3 Module
 
@@ -266,11 +275,17 @@ var seconds = int.TryParse(
 
 ### 2.7 Dependencies
 
-- `Microsoft.Extensions.*` and `System.*` always bind to the host copies.
-- `ConsoleForge.*` contract assemblies also bind to the host copies.
-- Private third-party dependencies are copied to the plugin folder and loaded from the
-  plugin's own `AssemblyDependencyResolver` context, so version conflicts between plugins
-  are possible to isolate.
+- `ConsoleForge.*` contract assemblies always bind to the host copies; keep the
+  `ProjectReference` so type identity matches.
+- `System.*` and `Microsoft.*` assemblies bind to the host copy when the host ships that
+  assembly, so shared types such as `ILogger`, `IConfiguration` and `SqlConnection` are
+  never duplicated.
+- A plugin may also ship its own `System.*`/`Microsoft.*` dependency (for example
+  `Microsoft.Data.Sqlite` or `System.Drawing.Common`) that the host does not ship; it is
+  loaded from the plugin folder.
+- Other private third-party dependencies are copied to the plugin folder and loaded from
+  the plugin's own `AssemblyDependencyResolver` context, so version conflicts between
+  plugins are isolated.
 - **Never** ship a second copy of `ConsoleForge.Contracts` or `ConsoleForge.Data` inside a
   plugin under a different identity; keep the `ProjectReference` so type identity matches.
 - If a plugin needs a native library, include it for the correct RID and verify
@@ -288,7 +303,10 @@ Deployment checklist for a plugin:
 
 - [ ] `plugin.json` id/version are correct and unique.
 - [ ] `minimumHostVersion` matches the contracts it was compiled against.
+- [ ] `contractVersion` matches the host contract version (`1.0` for this release).
 - [ ] All runtime dependencies are in the plugin folder or intentionally shared.
+- [ ] The plugin folder is the publish output and contains `plugin.json` (a folder with
+      assemblies but no manifest is reported failed).
 - [ ] The plugin loads with `--strict-plugins`.
 - [ ] Commands appear in `commands` and `plugins` shows `loaded`.
 - [ ] No console access, process exits or static mutable state.

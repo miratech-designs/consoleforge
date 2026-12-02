@@ -5,5 +5,6 @@
   "description": "Customer CRUD commands backed by stored procedures; switch to the in-memory repository with ConsoleForge:Data:Provider=InMemory.",
   "entryAssembly": "ConsoleForge.Plugins.Customers.dll",
   "minimumHostVersion": "0.1.0",
+  "contractVersion": "1.0",
   "enabled": true
 }
